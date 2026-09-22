@@ -1,0 +1,15 @@
+// use prisma-8
+
+model Product {
+  id            Int      @id @default(autoincrement())
+  sku           String   @unique
+  name          String
+  slug          String   @unique
+  description   String?
+  priceCents    Int
+  currency      String   @default("EUR")
+  stockQuantity Int      @default(0)
+  active        Boolean  @default(true)
+  createdAt     TimestamptzString @default(now())
+  updatedAt     temporal.updatedAtString()
+}
