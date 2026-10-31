@@ -21,6 +21,7 @@ model Product {
   active        Boolean   @default(true)
   category      Category  @relation(fields: [categoryId], references: [id])
   categoryId    Int
+  orderItems OrderItem[]
   createdAt     TimestamptzString @default(now())
   updatedAt     temporal.updatedAtString()
 }
@@ -34,4 +35,68 @@ model ProductImage {
   sortOrder Int      @default(0)
   isPrimary Boolean  @default(false)
   createdAt TimestamptzString @default(now())
+}
+
+model Order {
+  id             Int         @id @default(autoincrement())
+  orderNumber    String      @unique
+  status         OrderStatus @default(PENDING)
+
+  // Customer
+  customerName   String
+  email          String
+  phone          String
+
+  // Delivery address
+  addressLine1   String
+  addressLine2   String?
+  city           String
+  postalCode     String
+  country        String      @default("SK")
+
+  // Order totals, all in cents
+  currency       String      @default("EUR")
+  subtotalCents  Int
+  shippingCents  Int         @default(0)
+  totalCents     Int
+
+  // Initially simple text fields; integrate providers later
+  deliveryMethod String?
+  paymentMethod  String?
+
+  items          OrderItem[]
+
+  createdAt      TimestamptzString @default(now())
+  updatedAt      temporal.updatedAtString()
+}
+
+model OrderItem {
+  id              Int      @id @default(autoincrement())
+
+  order           Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  orderId         Int
+
+  // Keep a reference to the original product
+  product         Product  @relation(fields: [productId], references: [id], onDelete: Restrict)
+  productId       Int
+
+  // Purchase-time snapshot
+  productName     String
+  sku             String
+  unitPriceCents  Int
+  quantity        Int
+  lineTotalCents  Int
+
+  createdAt       TimestamptzString @default(now())
+}
+
+enum OrderStatus {
+  @@type("pg/text@1")
+
+  PENDING    = "PENDING"
+  CONFIRMED  = "CONFIRMED"
+  PROCESSING = "PROCESSING"
+  SHIPPED    = "SHIPPED"
+  DELIVERED  = "DELIVERED"
+  CANCELLED  = "CANCELLED"
 }

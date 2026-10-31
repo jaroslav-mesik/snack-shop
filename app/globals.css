@@ -1,8 +1,11 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f8f9f4;
+  --foreground: #202820;
+  --muted: #68736a;
+  --line: #dfe5dc;
+  --green: #315e43;
 }
 
 @theme inline {
@@ -12,15 +15,264 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
 }
 
 body {
+  margin: 0;
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-geist-sans), sans-serif;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.shop-shell {
+  width: min(100% - 64px, 1320px);
+  margin: 0 auto;
+}
+
+.shop-header {
+  height: 82px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--line);
+}
+
+.wordmark {
+  color: var(--green);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 27px;
+  font-weight: 700;
+}
+
+.wordmark span {
+  color: #e46c4e;
+}
+
+.header-note,
+.product-count {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.catalog {
+  padding: 68px 0 88px;
+}
+
+.catalog-heading {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 30px;
+}
+
+.eyebrow {
+  margin: 0 0 12px;
+  color: var(--green);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.catalog-heading h1 {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 52px;
+  font-weight: 400;
+  line-height: 1.08;
+}
+
+.product-count {
+  margin: 0 0 6px;
+  white-space: nowrap;
+}
+
+.product-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 28px 20px;
+}
+
+.product-tile {
+  min-width: 0;
+}
+
+.product-image {
+  position: relative;
+  aspect-ratio: 4 / 4.6;
+  overflow: hidden;
+  background: #e8eee3;
+}
+
+.product-image--1 {
+  background: #f1e8d9;
+}
+
+.product-image--2 {
+  background: #e4eee9;
+}
+
+.product-image--3 {
+  background: #f2e8e0;
+}
+
+.product-image img {
+  object-fit: contain;
+  padding: 18px;
+  transition: transform 220ms ease;
+}
+
+.product-tile:hover .product-image img {
+  transform: scale(1.04);
+}
+
+.image-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.product-details {
+  display: flex;
+  min-height: 122px;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 15px 1px 0;
+}
+
+.product-copy h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+
+.product-copy p {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.product-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 14px;
+}
+
+.product-price {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.stock-status {
+  color: var(--green);
+  font-size: 11px;
+}
+
+.stock-status--out {
+  color: #a5523e;
+}
+
+.empty-catalog {
+  min-height: 240px;
+  display: grid;
+  place-items: center;
+  border: 1px dashed var(--line);
+  color: var(--muted);
+}
+
+.shop-footer {
+  display: flex;
+  justify-content: space-between;
+  padding: 20px 0 28px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+}
+
+@media (max-width: 960px) {
+  .product-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 30px 18px;
+  }
+}
+
+@media (max-width: 600px) {
+  .shop-shell {
+    width: min(100% - 36px, 1320px);
+  }
+
+  .shop-header {
+    height: 68px;
+  }
+
+  .header-note {
+    max-width: 135px;
+    text-align: right;
+    line-height: 1.4;
+  }
+
+  .catalog {
+    padding: 48px 0 58px;
+  }
+
+  .catalog-heading h1 {
+    max-width: 260px;
+    font-size: 38px;
+  }
+
+  .product-grid {
+    gap: 24px 12px;
+  }
+
+  .product-image {
+    aspect-ratio: 1 / 1.08;
+  }
+
+  .product-image img {
+    padding: 10px;
+  }
+
+  .product-details {
+    min-height: 138px;
+    padding-top: 11px;
+  }
+
+  .product-copy h2 {
+    font-size: 14px;
+  }
+
+  .product-copy p {
+    font-size: 12px;
+  }
+
+  .product-meta {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 5px;
+    padding-top: 12px;
+  }
+
+  .shop-footer {
+    gap: 12px;
+    font-size: 10px;
+  }
 }
