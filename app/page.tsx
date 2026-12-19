@@ -1,9 +1,8 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import Image from "next/image";
-import Link from "next/link";
 import { connection } from "next/server";
 import { db } from "@/prisma/db";
+import Catalog, { type CatalogProduct } from "./catalog";
 
 function getImageSrc(url: string | undefined, slug: string) {
   if (url?.startsWith("/") || url?.startsWith("http://") || url?.startsWith("https://")) {
@@ -47,87 +46,20 @@ export default async function Home() {
   }
 
   const activeProducts = products.filter((product) => product.active);
+  const catalogProducts: CatalogProduct[] = activeProducts.map((product) => {
+    const productImage = imageByProductId.get(product.id);
+    return {
+      id: product.id,
+      name: product.name,
+      slug: product.slug,
+      description: product.description,
+      priceCents: product.priceCents,
+      currency: product.currency,
+      stockQuantity: product.stockQuantity,
+      imageSrc: getImageSrc(productImage?.url, product.slug),
+      imageAlt: productImage?.alt || product.name,
+    };
+  });
 
-  return (
-    <main className="shop-shell">
-      <header className="shop-header">
-        <Link className="wordmark" href="/" aria-label="Snack Shop home">
-          snack<span>shop</span>
-        </Link>
-        <p className="header-note">A little something for every craving.</p>
-      </header>
-
-      <section className="catalog" aria-labelledby="catalog-title">
-        <div className="catalog-heading">
-          <div>
-            <p className="eyebrow">THE SNACK AISLE</p>
-            <h1 id="catalog-title">Good things to nibble.</h1>
-          </div>
-          <p className="product-count">
-            {activeProducts.length} {activeProducts.length === 1 ? "treat" : "treats"}
-          </p>
-        </div>
-
-        {activeProducts.length > 0 ? (
-          <div className="product-grid">
-            {activeProducts.map((product, index) => {
-              const productImage = imageByProductId.get(product.id);
-              const imageSrc = getImageSrc(productImage?.url, product.slug);
-
-              return (
-                <article className="product-tile" key={product.id}>
-                  <div className={`product-image product-image--${index % 4}`}>
-                    {imageSrc ? (
-                      <Image
-                        src={imageSrc}
-                        alt={productImage?.alt || product.name}
-                        fill
-                        sizes="(max-width: 600px) 100vw, (max-width: 960px) 50vw, 25vw"
-                        loading={index === 0 ? "eager" : "lazy"}
-                        unoptimized
-                      />
-                    ) : (
-                      <span className="image-empty">Image coming soon</span>
-                    )}
-                  </div>
-                  <div className="product-details">
-                    <div className="product-copy">
-                      <h2>{product.name}</h2>
-                      {product.description && <p>{product.description}</p>}
-                    </div>
-                    <div className="product-meta">
-                      <span className="product-price">
-                        {new Intl.NumberFormat("en-US", {
-                          style: "currency",
-                          currency: product.currency,
-                        }).format(product.priceCents / 100)}
-                      </span>
-                      <span
-                        className={
-                          product.stockQuantity > 0
-                            ? "stock-status"
-                            : "stock-status stock-status--out"
-                        }
-                      >
-                        {product.stockQuantity > 0 ? "In stock" : "Sold out"}
-                      </span>
-                    </div>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        ) : (
-          <div className="empty-catalog">
-            <p>Nothing on the shelf just yet.</p>
-          </div>
-        )}
-      </section>
-
-      <footer className="shop-footer">
-        <span>SNACK SHOP</span>
-        <span>Small bites, big joy.</span>
-      </footer>
-    </main>
-  );
+  return <Catalog products={catalogProducts} />;
 }
