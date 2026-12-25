@@ -347,9 +347,9 @@ export default function Catalog({ products }: { products: CatalogProduct[] }) {
                     <span>Subtotal</span>
                     <strong>{formatPrice(cartTotal, cartCurrency)}</strong>
                   </div>
-                  <button className="checkout-button" type="button" disabled>
+                  <Link className="checkout-button" href="/checkout" onClick={() => setCartOpen(false)}>
                     Checkout
-                  </button>
+                  </Link>
                 </div>
               </>
             )}
